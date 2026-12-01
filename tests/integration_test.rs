@@ -1,5 +1,4 @@
 use ccsv::CCSV;
-use gag::BufferRedirect;
 
 use crate::common::{args, read_drop_buffer, redirect_stderr, redirect_stdout};
 
@@ -11,23 +10,23 @@ fn test_no_args() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    assert!(CCSV::new(args(&["target/debug/ccsv"])).run().is_ok());
+    assert!(CCSV::new(args(&["target/debug/ccsv"])).run().is_err());
 
     let out = read_drop_buffer(stdout);
-    println!("out:\n{}", out);
+    println!("stdout:\n{}", out);
 
     let err = read_drop_buffer(stderr);
-    println!("err:\n{}", err);
+    println!("stderr:\n{}", err);
 
     assert!(out.is_empty());
 
-    assert!(err.contains("Usage"));
+    assert!(err.contains("error: the following required arguments were not provided:"));
 }
 
 #[test]
 fn test_help() {
-    let stdout = BufferRedirect::stdout().unwrap();
-    let stderr = BufferRedirect::stderr().unwrap();
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
 
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "--help"]))
@@ -36,13 +35,62 @@ fn test_help() {
     );
 
     let out = read_drop_buffer(stdout);
-    println!("out:\n{}", out);
+    println!("stdout:\n{}", out);
 
     let err = read_drop_buffer(stderr);
-    println!("err:\n{}", err);
+    println!("stderr:\n{}", err);
 
     assert!(out.contains("-h"));
     assert!(out.contains("--help"));
 
     assert!(err.is_empty());
+}
+
+#[test]
+fn test_workdir_is_changed_and_restored() {
+    let initial_workdir = std::env::current_dir().unwrap();
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", "./target"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    println!("stdout:\n{}", out);
+    println!("stderr:\n{}", err);
+
+    assert!(std::env::current_dir().unwrap() == initial_workdir);
+    assert!(out.contains("target"));
+    assert!(out.contains(initial_workdir.to_string_lossy().as_ref()));
+    assert!(out.matches("Working directory changed to").count() == 2);
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_workdir_does_not_exist() {
+    let initial_workdir = std::env::current_dir().unwrap();
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    let error = CCSV::new(args(&["target/debug/ccsv", "./does-not-exist"]))
+        .run()
+        .unwrap_err();
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    println!("stdout:\n{}", out);
+    println!("stderr:\n{}", err);
+    println!("error: \n{}", error.to_string());
+
+    let absolute_workdir = initial_workdir.join("does-not-exist");
+    assert!(out.is_empty());
+    assert!(err.is_empty());
+    assert!(error.to_string().contains(&format!(
+        "Workdir does not exist: {}",
+        absolute_workdir.display()
+    )));
 }

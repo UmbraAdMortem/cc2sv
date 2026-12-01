@@ -9,12 +9,14 @@
 use crate::cli::Cli;
 use anyhow::Result;
 use clap::{CommandFactory, Parser};
+use std::path::PathBuf;
 
 mod cli;
 
 /// Public intervate of the `ccsv` libreary package
 pub struct CCSV {
     args: Vec<String>,
+    initial_workdir: PathBuf,
 }
 
 impl CCSV {
@@ -29,7 +31,10 @@ impl CCSV {
     /// }
     /// ```
     pub fn new(args: Vec<String>) -> Self {
-        CCSV { args }
+        CCSV {
+            args,
+            initial_workdir: std::env::current_dir().unwrap_or_default(),
+        }
     }
 
     /// Runs `ccsv`'s functionality according to CLI arguments and configuration
@@ -53,7 +58,24 @@ impl CCSV {
             eprintln!("{}", Cli::command().render_help().to_string());
         }
 
-        cli?;
+        let cli = cli?;
+        if !cli.workdir.exists() {
+            let absolute_workdir = std::path::absolute(&cli.workdir)?;
+            return Err(anyhow::anyhow!(
+                "Workdir does not exist: {}",
+                absolute_workdir.display()
+            ));
+        }
+        std::env::set_current_dir(&cli.workdir)?;
+        println!(
+            "Working directory changed to {}",
+            std::env::current_dir()?.display()
+        );
+        std::env::set_current_dir(&self.initial_workdir)?;
+        println!(
+            "Working directory changed to {}",
+            std::env::current_dir()?.display()
+        );
         Ok(())
     }
 }
