@@ -8,7 +8,8 @@
 
 use crate::cli::Cli;
 use anyhow::Result;
-use clap::{CommandFactory, Parser};
+use clap::Parser;
+use clap::error::ErrorKind;
 use std::path::PathBuf;
 
 mod cli;
@@ -49,16 +50,22 @@ impl CCSV {
     /// ```
     pub fn run(&mut self) -> Result<()> {
         // https://docs.rs/clap_builder/4.6.7/src/clap_builder/derive.rs.html#52-55
-        let cli = Cli::try_parse_from(self.args.iter()).inspect_err(|e| {
-            // https://docs.rs/clap_builder/4.6.7/src/clap_builder/error/mod.rs.html#245
-            let _ = e.print();
-        });
+        let cli = match Cli::try_parse_from(self.args.iter()) {
+            Ok(cli) => cli,
+            Err(error) => {
+                let display_only = matches!(
+                    error.kind(),
+                    ErrorKind::DisplayHelp | ErrorKind::DisplayVersion
+                );
+                if display_only {
+                    let _ = error.print();
+                    return Ok(());
+                } else {
+                    return Err(error.into());
+                }
+            }
+        };
 
-        if self.args.len() <= 1 {
-            eprintln!("{}", Cli::command().render_help().to_string());
-        }
-
-        let cli = cli?;
         if !cli.workdir.exists() {
             let absolute_workdir = std::path::absolute(&cli.workdir)?;
             return Err(anyhow::anyhow!(
@@ -71,6 +78,9 @@ impl CCSV {
             "Working directory changed to {}",
             std::env::current_dir()?.display()
         );
+
+        // TODO: handle cli
+
         std::env::set_current_dir(&self.initial_workdir)?;
         println!(
             "Working directory changed to {}",

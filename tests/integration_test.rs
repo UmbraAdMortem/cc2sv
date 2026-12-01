@@ -10,17 +10,23 @@ fn test_no_args() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    assert!(CCSV::new(args(&["target/debug/ccsv"])).run().is_err());
+    let error = CCSV::new(args(&["target/debug/ccsv"])).run().unwrap_err();
 
     let out = read_drop_buffer(stdout);
-    println!("stdout:\n{}", out);
-
     let err = read_drop_buffer(stderr);
+    println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
+    println!("error: \n{}", error.to_string());
 
     assert!(out.is_empty());
+    assert!(err.is_empty());
+    assert!(
+        error
+            .to_string()
+            .contains("error: the following required arguments were not provided:")
+    );
 
-    assert!(err.contains("error: the following required arguments were not provided:"));
+    // assert!(error.contains("error: the following required arguments were not provided:"));
 }
 
 #[test]
@@ -31,18 +37,37 @@ fn test_help() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "--help"]))
             .run()
-            .is_err()
+            .is_ok()
     );
 
     let out = read_drop_buffer(stdout);
-    println!("stdout:\n{}", out);
-
     let err = read_drop_buffer(stderr);
+    println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
 
     assert!(out.contains("-h"));
     assert!(out.contains("--help"));
 
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_version() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", "--version"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    println!("\nstdout:\n{}", out);
+    println!("stderr:\n{}", err);
+
+    assert!(out.contains(env!("CARGO_PKG_VERSION")));
     assert!(err.is_empty());
 }
 
@@ -60,7 +85,7 @@ fn test_workdir_is_changed_and_restored() {
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
-    println!("stdout:\n{}", out);
+    println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
 
     assert!(std::env::current_dir().unwrap() == initial_workdir);
@@ -82,7 +107,7 @@ fn test_workdir_does_not_exist() {
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
-    println!("stdout:\n{}", out);
+    println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
     println!("error: \n{}", error.to_string());
 
