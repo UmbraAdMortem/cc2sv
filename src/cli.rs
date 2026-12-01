@@ -2,7 +2,13 @@ use clap::Parser;
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(version)]
+#[command(
+    version,
+    about = "\x1b[1;4mcc2sv - Conventional Commits To Semantic Versions\x1b[0m
+    
+A language agnostic CLI tool written in rust for generating semantic versions 
+and change-logs by parsing conventional commits"
+)]
 pub struct Cli {
     /// Directory whose repository history should be analyzed
     #[arg(value_name = "WORKDIR", required = true)]
