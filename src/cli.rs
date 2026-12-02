@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -76,6 +76,59 @@ pub(crate) enum Commands {
         tag: bool,
     },
     Log,
-    Config,
+    /// Print merged configuration of current working directory
+    Config(ConfigOptions),
     Validate,
+}
+
+#[derive(Args)]
+#[group(multiple = false)]
+pub(crate) struct ConfigOptions {
+    #[arg(
+        long,
+        short,
+        help = "Print the default configuration",
+        // long_help = "Print the default configuration.\n\nSource:\n  built-in defaults"
+    )]
+    default: bool,
+
+    #[arg(
+        long,
+        short,
+        help = "Print configuration through the repository configuration file",
+        long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings"
+    )]
+    repo: bool,
+
+    #[arg(
+        long,
+        short,
+        help = "Print configuration through the local configuration file",
+        long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings\n  local subdirectory settings"
+    )]
+    local: bool,
+
+    #[arg(
+        long,
+        short,
+        help = "Print configuration through the environment variables",
+        long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings\n  local subdirectory settings\n  environment variables"
+    )]
+    env: bool,
+
+    #[arg(
+        long,
+        short,
+        help = "Print configuration through the specified configuration file",
+        long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings\n  local subdirectory settings\n  environment variables\n  the selected file"
+    )]
+    file: bool,
+
+    #[arg(
+        long,
+        short,
+        help = "Print configuration through the command-line overrides",
+        long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings\n  local subdirectory settings\n  environment variables\n  the selected file\n  command-line overrides"
+    )]
+    cli: bool,
 }

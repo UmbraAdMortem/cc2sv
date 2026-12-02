@@ -146,6 +146,41 @@ fn test_subcommand_config() {
 }
 
 #[test]
+fn test_subcommand_config_source_flags_are_exclusive() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "config",
+            "--default",
+            "--repo",
+        ]))
+        .run()
+        .is_err()
+    );
+}
+
+#[test]
+fn test_subcommand_config_flags_are_listed_in_order() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "config", "--help"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    let flags = ["--default", "--repo", "--local", "--env", "--file", "--cli"];
+    let positions: Vec<_> = flags.iter().map(|flag| out.find(flag).unwrap()).collect();
+
+    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!(err.is_empty());
+}
+
+#[test]
 #[ignore = "not implemented"]
 fn test_config_option_accepts_relative_path() {
     let stdout = redirect_stdout();
