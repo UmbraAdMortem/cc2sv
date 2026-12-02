@@ -7,6 +7,7 @@
 #![deny(missing_docs)]
 
 mod cli;
+mod config;
 mod workdir;
 
 use crate::cli::{Cli, Commands};
@@ -14,6 +15,7 @@ use crate::workdir::Workdir;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
+use config::Config;
 
 /// Public intervate of the `ccsv` libreary package
 pub struct CCSV {
