@@ -66,7 +66,15 @@ fn parse_config_override(input: &str) -> Result<String, String> {
 
 #[derive(Subcommand)]
 pub(crate) enum Commands {
-    Version,
+    Version {
+        /// Generate a changelog
+        #[arg(long)]
+        log: bool,
+
+        /// Create a version tag
+        #[arg(long)]
+        tag: bool,
+    },
     Log,
     Config,
     Validate,
