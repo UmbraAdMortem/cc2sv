@@ -6,18 +6,19 @@
 // #![warn(missing_docs)]
 #![deny(missing_docs)]
 
+mod cli;
+mod workdir;
+
 use crate::cli::Cli;
+use crate::workdir::Workdir;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
-use std::path::PathBuf;
-
-mod cli;
 
 /// Public intervate of the `ccsv` libreary package
 pub struct CCSV {
     args: Vec<String>,
-    workdir_stack: Vec<PathBuf>,
+    workdir: Workdir,
 }
 
 impl CCSV {
@@ -34,7 +35,7 @@ impl CCSV {
     pub fn new(args: Vec<String>) -> Self {
         CCSV {
             args,
-            workdir_stack: Vec::new(),
+            workdir: Workdir::new(),
         }
     }
 
@@ -66,109 +67,11 @@ impl CCSV {
             }
         };
 
-        self.push_workdir_change(&cli.workdir, cli.debug)?;
+        self.workdir.push_workdir_change(&cli.workdir, cli.debug)?;
 
         // TODO: handle cli
 
-        self.pop_workdir_change(cli.debug)?;
+        self.workdir.pop_workdir_change(cli.debug)?;
         Ok(())
-    }
-
-    fn push_workdir_change(&mut self, change_dir: &PathBuf, debug: bool) -> Result<()> {
-        if !change_dir.exists() {
-            let absolute_workdir = std::path::absolute(change_dir)?;
-            return Err(anyhow::anyhow!(
-                "Workdir does not exist: {}",
-                absolute_workdir.display()
-            ));
-        }
-
-        let current_workdir = std::env::current_dir()?;
-        std::env::set_current_dir(change_dir)?;
-        self.workdir_stack.push(current_workdir);
-        if debug {
-            println!(
-                "Working directory changed to {}",
-                std::env::current_dir()?.display()
-            );
-        }
-        Ok(())
-    }
-
-    fn pop_workdir_change(&mut self, debug: bool) -> Result<()> {
-        let return_dir = self
-            .workdir_stack
-            .last()
-            .ok_or_else(|| anyhow::anyhow!("No working directory available to restore"))?;
-
-        std::env::set_current_dir(return_dir)?;
-        self.workdir_stack.pop();
-        if debug {
-            println!(
-                "Working directory changed to {}",
-                std::env::current_dir()?.display()
-            );
-        }
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::CCSV;
-    use std::path::PathBuf;
-
-    #[test]
-    fn test_push_workdir_successfully() {
-        let initial_dir = std::env::current_dir().unwrap();
-        let change_dir = std::env::temp_dir().canonicalize().unwrap();
-
-        let mut ccsv = CCSV::new(Vec::new());
-
-        assert!(ccsv.push_workdir_change(&change_dir, false).is_ok());
-
-        assert_eq!(std::env::current_dir().unwrap(), change_dir);
-
-        assert!(std::env::set_current_dir(initial_dir).is_ok());
-    }
-
-    #[test]
-    fn test_push_workdir_with_not_existing_dir() {
-        let initial_dir = std::env::current_dir().unwrap();
-        let change_dir = PathBuf::from("tmp");
-
-        let mut ccsv = CCSV::new(Vec::new());
-
-        assert!(ccsv.push_workdir_change(&change_dir, false).is_err());
-
-        assert_eq!(std::env::current_dir().unwrap(), initial_dir);
-
-        assert!(std::env::set_current_dir(initial_dir).is_ok());
-    }
-
-    #[test]
-    fn test_pop_workdir_on_empty_stack() {
-        let initial_dir = std::env::current_dir().unwrap();
-
-        let mut ccsv = CCSV::new(Vec::new());
-
-        assert!(ccsv.pop_workdir_change(false).is_err());
-
-        assert!(std::env::set_current_dir(initial_dir).is_ok());
-    }
-
-    #[test]
-    fn test_pop_workdir_successfully() {
-        let initial_dir = std::env::current_dir().unwrap();
-        let change_dir = std::env::temp_dir().canonicalize().unwrap();
-
-        let mut ccsv = CCSV::new(Vec::new());
-        assert!(ccsv.push_workdir_change(&change_dir, false).is_ok());
-
-        assert!(ccsv.pop_workdir_change(false).is_ok());
-
-        assert_eq!(std::env::current_dir().unwrap(), initial_dir);
-
-        assert!(std::env::set_current_dir(initial_dir).is_ok());
     }
 }
