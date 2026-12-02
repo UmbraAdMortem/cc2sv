@@ -112,3 +112,37 @@ impl CCSV {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::CCSV;
+    use std::path::PathBuf;
+
+    #[test]
+    fn test_push_workdir_successfully() {
+        let initial_dir = std::env::current_dir().unwrap();
+        let change_dir = std::env::temp_dir().canonicalize().unwrap();
+
+        let mut ccsv = CCSV::new(Vec::new());
+
+        assert!(ccsv.push_workdir_change(&change_dir, false).is_ok());
+
+        assert_eq!(std::env::current_dir().unwrap(), change_dir);
+
+        assert!(std::env::set_current_dir(initial_dir).is_ok());
+    }
+
+    #[test]
+    fn test_push_workdir_with_not_existing_dir() {
+        let initial_dir = std::env::current_dir().unwrap();
+        let change_dir = PathBuf::from("tmp");
+
+        let mut ccsv = CCSV::new(Vec::new());
+
+        assert!(ccsv.push_workdir_change(&change_dir, false).is_err());
+
+        assert_eq!(std::env::current_dir().unwrap(), initial_dir);
+
+        assert!(std::env::set_current_dir(initial_dir).is_ok());
+    }
+}
