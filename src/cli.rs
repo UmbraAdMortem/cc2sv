@@ -78,7 +78,11 @@ pub(crate) enum Commands {
     Log,
     /// Print merged configuration of current working directory
     Config(ConfigOptions),
-    Validate,
+    /// Validate commit messages on conventional commit conformity
+    Validate {
+        #[arg(value_name = "FILEPATH_OR_MESSAGE", required = true)]
+        file_or_message: String,
+    },
 }
 
 #[derive(Args)]

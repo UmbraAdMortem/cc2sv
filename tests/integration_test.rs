@@ -283,9 +283,14 @@ fn test_subcommand_validate() {
     let stderr = redirect_stderr();
 
     assert!(
-        CCSV::new(args(&["target/debug/ccsv", ".", "validate"]))
-            .run()
-            .is_err()
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "validate",
+            "feat: Validate commit message"
+        ]))
+        .run()
+        .is_err()
     );
 
     let out = read_drop_buffer(stdout);
@@ -293,6 +298,24 @@ fn test_subcommand_validate() {
 
     assert!(out.is_empty());
     assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_validate_requires_positional_argument() {
+    let error = CCSV::new(args(&["target/debug/ccsv", ".", "validate"]))
+        .run()
+        .unwrap_err();
+
+    assert!(error.to_string().contains("<FILEPATH_OR_MESSAGE>"));
+}
+
+#[test]
+fn test_subcommand_validate_accepts_file_path() {
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "validate", "commit.txt",]))
+            .run()
+            .is_err()
+    );
 }
 
 #[test]

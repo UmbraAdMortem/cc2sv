@@ -72,7 +72,10 @@ impl CCSV {
         if matches!(
             &cli.command,
             Some(
-                Commands::Version { .. } | Commands::Log | Commands::Config(_) | Commands::Validate
+                Commands::Version { .. }
+                    | Commands::Log
+                    | Commands::Config(_)
+                    | Commands::Validate { .. }
             )
         ) {
             // TODO: implement version subcommand
