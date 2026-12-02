@@ -66,6 +66,7 @@ fn parse_config_override(input: &str) -> Result<String, String> {
 
 #[derive(Subcommand)]
 pub(crate) enum Commands {
+    /// Write version information to configured file
     Version {
         /// Generate a changelog
         #[arg(long)]
@@ -75,6 +76,7 @@ pub(crate) enum Commands {
         #[arg(long)]
         tag: bool,
     },
+    /// Write changelog to configured file
     Log,
     /// Print merged configuration of current working directory
     Config(ConfigOptions),
