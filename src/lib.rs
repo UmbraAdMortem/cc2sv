@@ -74,18 +74,22 @@ impl CCSV {
             ));
         }
         std::env::set_current_dir(&cli.workdir)?;
-        println!(
-            "Working directory changed to {}",
-            std::env::current_dir()?.display()
-        );
+        if cli.debug {
+            println!(
+                "Working directory changed to {}",
+                std::env::current_dir()?.display()
+            );
+        }
 
         // TODO: handle cli
 
         std::env::set_current_dir(&self.initial_workdir)?;
-        println!(
-            "Working directory changed to {}",
-            std::env::current_dir()?.display()
-        );
+        if cli.debug {
+            println!(
+                "Working directory changed to {}",
+                std::env::current_dir()?.display()
+            );
+        }
         Ok(())
     }
 }

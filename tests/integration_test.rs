@@ -30,7 +30,7 @@ fn test_no_args() {
 }
 
 #[test]
-fn test_help() {
+fn test_help_flag() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -52,7 +52,7 @@ fn test_help() {
 }
 
 #[test]
-fn test_version() {
+fn test_version_flag() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -72,13 +72,13 @@ fn test_version() {
 }
 
 #[test]
-fn test_workdir_is_changed_and_restored() {
+fn test_debug_flag() {
     let initial_workdir = std::env::current_dir().unwrap();
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
     assert!(
-        CCSV::new(args(&["target/debug/ccsv", "./target"]))
+        CCSV::new(args(&["target/debug/ccsv", "./target", "--debug"]))
             .run()
             .is_ok()
     );
@@ -92,6 +92,48 @@ fn test_workdir_is_changed_and_restored() {
     assert!(out.contains("target"));
     assert!(out.contains(initial_workdir.to_string_lossy().as_ref()));
     assert!(out.matches("Working directory changed to").count() == 2);
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_workdir_is_changed_and_restored() {
+    let initial_workdir = std::env::current_dir().unwrap();
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", "./target", "-d"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    println!("\nstdout:\n{}", out);
+    println!("stderr:\n{}", err);
+
+    assert!(std::env::current_dir().unwrap() == initial_workdir);
+    assert!(out.contains("target"));
+    assert!(out.contains(initial_workdir.to_string_lossy().as_ref()));
+    assert!(out.matches("Working directory changed to").count() == 2);
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_workdir_messages_hidden_without_debug() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", "./target"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.is_empty());
     assert!(err.is_empty());
 }
 
