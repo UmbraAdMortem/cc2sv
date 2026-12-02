@@ -36,8 +36,28 @@ pub(crate) struct Cli {
     #[arg(long, value_name = "PATH")]
     pub(crate) config: Option<PathBuf>,
 
+    /// Set a configuration key-value pair (repeatable)
+    #[arg(
+        short = 'c',
+        value_name = "KEY=VALUE",
+        action = clap::ArgAction::Append,
+        value_parser = parse_config_override
+    )]
+    pub(crate) config_overrides: Vec<String>,
+
     #[command(subcommand)]
     pub(crate) command: Option<Commands>,
+}
+
+fn parse_config_override(input: &str) -> Result<String, String> {
+    let (key, _) = input
+        .split_once('=')
+        .ok_or_else(|| "expected KEY=VALUE".to_string())?;
+    if key.is_empty() {
+        return Err("configuration key must not be empty".to_string());
+    }
+
+    Ok(input.to_string())
 }
 
 #[derive(Subcommand)]

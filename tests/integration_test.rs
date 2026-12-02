@@ -209,6 +209,40 @@ fn test_config_option_cannot_be_repeated() {
 }
 
 #[test]
+#[ignore = "config not implemented"]
+fn test_option_c_accepts_repeated_key_value_pairs() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "-c",
+            "first=value",
+            "-c",
+            "second=value=with=equals",
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.is_empty());
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_option_c_requires_key_value_pair() {
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "-c", "missing-equals"]))
+            .run()
+            .is_err()
+    );
+}
+
+#[test]
 fn test_subcommand_validate() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
