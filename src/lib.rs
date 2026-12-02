@@ -145,4 +145,30 @@ mod tests {
 
         assert!(std::env::set_current_dir(initial_dir).is_ok());
     }
+
+    #[test]
+    fn test_pop_workdir_on_empty_stack() {
+        let initial_dir = std::env::current_dir().unwrap();
+
+        let mut ccsv = CCSV::new(Vec::new());
+
+        assert!(ccsv.pop_workdir_change(false).is_err());
+
+        assert!(std::env::set_current_dir(initial_dir).is_ok());
+    }
+
+    #[test]
+    fn test_pop_workdir_successfully() {
+        let initial_dir = std::env::current_dir().unwrap();
+        let change_dir = std::env::temp_dir().canonicalize().unwrap();
+
+        let mut ccsv = CCSV::new(Vec::new());
+        assert!(ccsv.push_workdir_change(&change_dir, false).is_ok());
+
+        assert!(ccsv.pop_workdir_change(false).is_ok());
+
+        assert_eq!(std::env::current_dir().unwrap(), initial_dir);
+
+        assert!(std::env::set_current_dir(initial_dir).is_ok());
+    }
 }
