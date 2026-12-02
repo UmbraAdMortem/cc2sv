@@ -32,6 +32,10 @@ pub(crate) struct Cli {
     #[arg(short, long)]
     pub(crate) debug: bool,
 
+    /// Path to a configuration file
+    #[arg(long, value_name = "PATH")]
+    pub(crate) config: Option<PathBuf>,
+
     #[command(subcommand)]
     pub(crate) command: Option<Commands>,
 }

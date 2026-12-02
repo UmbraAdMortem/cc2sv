@@ -146,6 +146,69 @@ fn test_subcommand_config() {
 }
 
 #[test]
+#[ignore = "not implemented"]
+fn test_config_option_accepts_relative_path() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "--config",
+            "relative.toml",
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.is_empty());
+    assert!(err.is_empty());
+}
+
+#[test]
+#[ignore = "not implemented"]
+fn test_config_option_accepts_absolute_path() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+    let absolute_config = std::env::temp_dir().join("cc2sv-config.toml");
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "--config",
+            absolute_config.to_str().unwrap(),
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.is_empty());
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_config_option_cannot_be_repeated() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "--config",
+            "first.toml",
+            "--config",
+            "second.toml",
+        ]))
+        .run()
+        .is_err()
+    );
+}
+
+#[test]
 fn test_subcommand_validate() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
