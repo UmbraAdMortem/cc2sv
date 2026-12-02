@@ -9,7 +9,7 @@ use std::path::PathBuf;
 A language agnostic CLI tool written in rust for generating semantic versions 
 and change-logs by parsing conventional commits"
 )]
-pub struct Cli {
+pub(crate) struct Cli {
     /// Directory whose repository history should be analyzed
     #[arg(value_name = "WORKDIR", required = true)]
     pub(crate) workdir: PathBuf,
