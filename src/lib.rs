@@ -67,11 +67,11 @@ impl CCSV {
             }
         };
 
-        self.workdir.push_workdir_change(&cli.workdir, cli.debug)?;
+        self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
         // TODO: handle cli
 
-        self.workdir.pop_workdir_change(cli.debug)?;
+        self.workdir.pop_cd(cli.debug)?;
         Ok(())
     }
 }

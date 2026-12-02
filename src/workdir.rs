@@ -10,7 +10,7 @@ impl Workdir {
         Self { stack: Vec::new() }
     }
 
-    pub(crate) fn push_workdir_change(&mut self, change_dir: &PathBuf, debug: bool) -> Result<()> {
+    pub(crate) fn push_cd(&mut self, change_dir: &PathBuf, debug: bool) -> Result<()> {
         if !change_dir.exists() {
             let absolute_workdir = std::path::absolute(change_dir)?;
             return Err(anyhow::anyhow!(
@@ -31,7 +31,7 @@ impl Workdir {
         Ok(())
     }
 
-    pub(crate) fn pop_workdir_change(&mut self, debug: bool) -> Result<()> {
+    pub(crate) fn pop_cd(&mut self, debug: bool) -> Result<()> {
         let return_dir = self
             .stack
             .last()
@@ -55,13 +55,13 @@ mod tests {
     use std::path::PathBuf;
 
     #[test]
-    fn test_push_workdir_successfully() {
+    fn test_push_cd_successfully() {
         let initial_dir = std::env::current_dir().unwrap();
         let change_dir = std::env::temp_dir().canonicalize().unwrap();
 
         let mut ccsv = Workdir::new();
 
-        assert!(ccsv.push_workdir_change(&change_dir, false).is_ok());
+        assert!(ccsv.push_cd(&change_dir, false).is_ok());
 
         assert_eq!(std::env::current_dir().unwrap(), change_dir);
 
@@ -69,13 +69,13 @@ mod tests {
     }
 
     #[test]
-    fn test_push_workdir_with_not_existing_dir() {
+    fn test_push_cd_with_non_existant_dir() {
         let initial_dir = std::env::current_dir().unwrap();
         let change_dir = PathBuf::from("tmp");
 
         let mut workdir = Workdir::new();
 
-        assert!(workdir.push_workdir_change(&change_dir, false).is_err());
+        assert!(workdir.push_cd(&change_dir, false).is_err());
 
         assert_eq!(std::env::current_dir().unwrap(), initial_dir);
 
@@ -83,25 +83,25 @@ mod tests {
     }
 
     #[test]
-    fn test_pop_workdir_on_empty_stack() {
+    fn test_pop_cd_on_empty_stack() {
         let initial_dir = std::env::current_dir().unwrap();
 
         let mut workdir = Workdir::new();
 
-        assert!(workdir.pop_workdir_change(false).is_err());
+        assert!(workdir.pop_cd(false).is_err());
 
         assert!(std::env::set_current_dir(initial_dir).is_ok());
     }
 
     #[test]
-    fn test_pop_workdir_successfully() {
+    fn test_pop_cd_successfully() {
         let initial_dir = std::env::current_dir().unwrap();
         let change_dir = std::env::temp_dir().canonicalize().unwrap();
 
         let mut workdir = Workdir::new();
-        assert!(workdir.push_workdir_change(&change_dir, false).is_ok());
+        assert!(workdir.push_cd(&change_dir, false).is_ok());
 
-        assert!(workdir.pop_workdir_change(false).is_ok());
+        assert!(workdir.pop_cd(false).is_ok());
 
         assert_eq!(std::env::current_dir().unwrap(), initial_dir);
 
