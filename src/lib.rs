@@ -69,8 +69,9 @@ impl CCSV {
 
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        if matches!(&cli.command, Some(Commands::Version)) {
+        if matches!(&cli.command, Some(Commands::Version | Commands::Log)) {
             // TODO: implement version subcommand
+            // TODO: implement log subcommand
             return Err(anyhow::anyhow!("Feature has not been implemented yet"));
         }
 
