@@ -32,6 +32,10 @@ pub(crate) struct Cli {
     #[arg(short, long)]
     pub(crate) debug: bool,
 
+    /// Preview changes without modifying files
+    #[arg(long)]
+    pub(crate) dry_run: bool,
+
     /// Path to a configuration file
     #[arg(long, value_name = "PATH")]
     pub(crate) config: Option<PathBuf>,

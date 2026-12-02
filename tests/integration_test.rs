@@ -285,6 +285,30 @@ fn test_flag_debug() {
 }
 
 #[test]
+#[ignore = "version and changelog not implemented"]
+fn test_flag_dry_run() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "--dry-run",
+            "version",
+            "--log"
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(!out.is_empty());
+    assert!(err.is_empty());
+}
+
+#[test]
 fn test_workdir_is_changed_and_restored() {
     let initial_workdir = std::env::current_dir().unwrap();
     let stdout = redirect_stdout();
