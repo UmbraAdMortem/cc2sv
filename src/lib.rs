@@ -1,47 +1,91 @@
-use std::io::Write;
+//! Conventional Commits to Semantic Versioning library
+//!
+//! Provides a simple interface which parses CLI arguments, calculates the current semantic version of a provided directory by analysing its converional commit history and can also generate the corresponding changelog.
+//!
 
-pub struct CCSV<W: Write, E: Write> {
-    out: W,
-    err: E,
+// #![warn(missing_docs)]
+#![deny(missing_docs)]
+
+mod cli;
+mod workdir;
+
+use crate::cli::{Cli, Commands};
+use crate::workdir::Workdir;
+use anyhow::Result;
+use clap::Parser;
+use clap::error::ErrorKind;
+
+/// Public intervate of the `ccsv` libreary package
+pub struct CCSV {
+    args: Vec<String>,
+    workdir: Workdir,
 }
 
-impl CCSV<std::io::Stdout, std::io::Stderr> {
-    pub fn new() -> Self {
-        return CCSV::new_internal(std::io::stdout(), std::io::stderr());
+impl CCSV {
+    /// Creates a new instance of the `CCSV` interface
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use ccsv::CCSV;
+    /// fn main() {
+    ///     CCSV::new(std::env::args().collect()).run();
+    /// }
+    /// ```
+    pub fn new(args: Vec<String>) -> Self {
+        CCSV {
+            args,
+            workdir: Workdir::new(),
+        }
     }
-}
 
-impl<W: Write, E: Write> CCSV<W, E> {
-    fn new_internal(out: W, err: E) -> Self {
-        CCSV { out, err }
-    }
+    /// Runs `ccsv`'s functionality according to CLI arguments and configuration
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use ccsv::CCSV;
+    /// fn main() {
+    ///     CCSV::new(std::env::args().collect()).run();
+    /// }
+    /// ```
+    pub fn run(&mut self) -> Result<()> {
+        // https://docs.rs/clap_builder/4.6.7/src/clap_builder/derive.rs.html#52-55
+        let cli = match Cli::try_parse_from(self.args.iter()) {
+            Ok(cli) => cli,
+            Err(error) => {
+                let display_only = matches!(
+                    error.kind(),
+                    ErrorKind::DisplayHelp | ErrorKind::DisplayVersion
+                );
+                if display_only {
+                    let _ = error.print();
+                    return Ok(());
+                } else {
+                    return Err(error.into());
+                }
+            }
+        };
 
-    pub fn run(&mut self) {
-        let _ = writeln!(
-            self.out,
-            "Hello! \nThis is Conventional Commits 2 Sematic Verison!"
-        );
+        self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        let _ = writeln!(self.err, "There are no errors!");
-    }
-}
+        if matches!(
+            &cli.command,
+            Some(
+                Commands::Version { .. }
+                    | Commands::Log
+                    | Commands::Config(_)
+                    | Commands::Validate { .. }
+            )
+        ) {
+            // TODO: implement version subcommand
+            // TODO: implement log subcommand
+            // TODO: implement config subcommand
+            // TODO: implement validate subcommand
+            return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+        }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // https://rust-cli.github.io/book/tutorial/testing.html
-    #[test]
-    fn test_stdout_not_empty() {
-        let mut out: Vec<u8> = Vec::new();
-        let mut err: Vec<u8> = Vec::new();
-
-        CCSV::new_internal(&mut out, &mut err).run();
-
-        assert!(!out.is_empty());
-        println!("{}", String::from_utf8(out).unwrap());
-
-        assert!(!err.is_empty());
-        println!("{}", String::from_utf8(err).unwrap());
+        self.workdir.pop_cd(cli.debug)?;
+        Ok(())
     }
 }
