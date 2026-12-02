@@ -17,7 +17,7 @@ mod cli;
 /// Public intervate of the `ccsv` libreary package
 pub struct CCSV {
     args: Vec<String>,
-    initial_workdir: PathBuf,
+    workdir_stack: Vec<PathBuf>,
 }
 
 impl CCSV {
@@ -34,7 +34,7 @@ impl CCSV {
     pub fn new(args: Vec<String>) -> Self {
         CCSV {
             args,
-            initial_workdir: std::env::current_dir().unwrap_or_default(),
+            workdir_stack: Vec::new(),
         }
     }
 
@@ -66,25 +66,44 @@ impl CCSV {
             }
         };
 
-        if !cli.workdir.exists() {
-            let absolute_workdir = std::path::absolute(&cli.workdir)?;
+        self.push_workdir_change(&cli.workdir, cli.debug)?;
+
+        // TODO: handle cli
+
+        self.pop_workdir_change(cli.debug)?;
+        Ok(())
+    }
+
+    fn push_workdir_change(&mut self, change_dir: &PathBuf, debug: bool) -> Result<()> {
+        if !change_dir.exists() {
+            let absolute_workdir = std::path::absolute(change_dir)?;
             return Err(anyhow::anyhow!(
                 "Workdir does not exist: {}",
                 absolute_workdir.display()
             ));
         }
-        std::env::set_current_dir(&cli.workdir)?;
-        if cli.debug {
+
+        let current_workdir = std::env::current_dir()?;
+        std::env::set_current_dir(change_dir)?;
+        self.workdir_stack.push(current_workdir);
+        if debug {
             println!(
                 "Working directory changed to {}",
                 std::env::current_dir()?.display()
             );
         }
+        Ok(())
+    }
 
-        // TODO: handle cli
+    fn pop_workdir_change(&mut self, debug: bool) -> Result<()> {
+        let return_dir = self
+            .workdir_stack
+            .last()
+            .ok_or_else(|| anyhow::anyhow!("No working directory available to restore"))?;
 
-        std::env::set_current_dir(&self.initial_workdir)?;
-        if cli.debug {
+        std::env::set_current_dir(return_dir)?;
+        self.workdir_stack.pop();
+        if debug {
             println!(
                 "Working directory changed to {}",
                 std::env::current_dir()?.display()

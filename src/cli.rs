@@ -12,9 +12,9 @@ and change-logs by parsing conventional commits"
 pub struct Cli {
     /// Directory whose repository history should be analyzed
     #[arg(value_name = "WORKDIR", required = true)]
-    pub workdir: PathBuf,
+    pub(crate) workdir: PathBuf,
 
     /// Enable debug output
     #[arg(short, long)]
-    pub debug: bool,
+    pub(crate) debug: bool,
 }
