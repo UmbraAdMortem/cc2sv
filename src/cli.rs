@@ -40,4 +40,5 @@ pub(crate) struct Cli {
 pub(crate) enum Commands {
     Version,
     Log,
+    Config,
 }
