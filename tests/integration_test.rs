@@ -47,6 +47,30 @@ fn test_help_flag() {
 
     assert!(out.contains("-h"));
     assert!(out.contains("--help"));
+    assert!(out.contains("Configuration guide"));
+
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_h_flag() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", "-h"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    println!("\nstdout:\n{}", out);
+    println!("stderr:\n{}", err);
+
+    assert!(out.contains("-h"));
+    assert!(out.contains("--help"));
+    assert!(!out.contains("Configuration guide"));
 
     assert!(err.is_empty());
 }
@@ -121,6 +145,7 @@ fn test_workdir_is_changed_and_restored() {
 
 #[test]
 fn test_workdir_messages_hidden_without_debug() {
+    let initial_workdir = std::env::current_dir().unwrap();
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -135,6 +160,9 @@ fn test_workdir_messages_hidden_without_debug() {
 
     assert!(out.is_empty());
     assert!(err.is_empty());
+
+    assert_eq!(std::env::current_dir().unwrap(), initial_workdir);
+    assert!(std::env::set_current_dir(initial_workdir).is_ok());
 }
 
 #[test]
@@ -143,7 +171,7 @@ fn test_workdir_does_not_exist() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    let error = CCSV::new(args(&["target/debug/ccsv", "./does-not-exist"]))
+    let error = CCSV::new(args(&["target/debug/ccsv", "./does-not-exist", "-d"]))
         .run()
         .unwrap_err();
 
@@ -160,4 +188,7 @@ fn test_workdir_does_not_exist() {
         "Workdir does not exist: {}",
         absolute_workdir.display()
     )));
+
+    assert_eq!(std::env::current_dir().unwrap(), initial_workdir);
+    assert!(std::env::set_current_dir(initial_workdir).is_ok());
 }

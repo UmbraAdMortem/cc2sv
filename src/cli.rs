@@ -5,9 +5,23 @@ use std::path::PathBuf;
 #[command(
     version,
     about = "\x1b[1;4mcc2sv - Conventional Commits To Semantic Versions\x1b[0m
-    
-A language agnostic CLI tool written in rust for generating semantic versions 
-and change-logs by parsing conventional commits"
+
+A language agnostic CLI tool written in rust for generating semantic versions
+and change-logs by parsing conventional commits",
+    long_about = "\x1b[1;4mcc2sv - Conventional Commits To Semantic Versions\x1b[0m
+
+A language agnostic CLI tool written in rust for generating semantic versions
+and change-logs by parsing conventional commits
+
+\x1b[1;4mConfiguration guide\x1b[0m
+
+
+\x1b[1;4mChangelog of cc2sv\x1b[0m
+
+
+\x1b[1;4mDependnecies of cc2sv\x1b[0m
+
+"
 )]
 pub(crate) struct Cli {
     /// Directory whose repository history should be analyzed
