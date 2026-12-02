@@ -9,7 +9,7 @@
 mod cli;
 mod workdir;
 
-use crate::cli::Cli;
+use crate::cli::{Cli, Commands};
 use crate::workdir::Workdir;
 use anyhow::Result;
 use clap::Parser;
@@ -69,7 +69,10 @@ impl CCSV {
 
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        // TODO: handle cli
+        if matches!(&cli.command, Some(Commands::Version)) {
+            // TODO: implement version subcommand
+            return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+        }
 
         self.workdir.pop_cd(cli.debug)?;
         Ok(())

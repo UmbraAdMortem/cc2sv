@@ -57,11 +57,7 @@ fn test_h_flag() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    assert!(
-        CCSV::new(args(&["target/debug/ccsv", "-h"]))
-            .run()
-            .is_ok()
-    );
+    assert!(CCSV::new(args(&["target/debug/ccsv", "-h"])).run().is_ok());
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
@@ -92,6 +88,24 @@ fn test_version_flag() {
     println!("stderr:\n{}", err);
 
     assert!(out.contains(env!("CARGO_PKG_VERSION")));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_version_subcommand() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "version"]))
+            .run()
+            .is_err()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.is_empty());
     assert!(err.is_empty());
 }
 

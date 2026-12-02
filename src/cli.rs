@@ -1,4 +1,4 @@
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -31,4 +31,12 @@ pub(crate) struct Cli {
     /// Enable debug output
     #[arg(short, long)]
     pub(crate) debug: bool,
+
+    #[command(subcommand)]
+    pub(crate) command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+pub(crate) enum Commands {
+    Version,
 }
