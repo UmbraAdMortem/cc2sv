@@ -146,6 +146,24 @@ fn test_subcommand_config() {
 }
 
 #[test]
+fn test_subcommand_validate() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "validate"]))
+            .run()
+            .is_err()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.is_empty());
+    assert!(err.is_empty());
+}
+
+#[test]
 fn test_flag_debug() {
     let initial_workdir = std::env::current_dir().unwrap();
     let stdout = redirect_stdout();

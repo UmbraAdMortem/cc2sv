@@ -41,4 +41,5 @@ pub(crate) enum Commands {
     Version,
     Log,
     Config,
+    Validate,
 }

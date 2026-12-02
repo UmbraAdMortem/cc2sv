@@ -71,11 +71,12 @@ impl CCSV {
 
         if matches!(
             &cli.command,
-            Some(Commands::Version | Commands::Log | Commands::Config)
+            Some(Commands::Version | Commands::Log | Commands::Config | Commands::Validate)
         ) {
             // TODO: implement version subcommand
             // TODO: implement log subcommand
             // TODO: implement config subcommand
+            // TODO: implement validate subcommand
             return Err(anyhow::anyhow!("Feature has not been implemented yet"));
         }
 
