@@ -30,7 +30,7 @@ fn test_no_args() {
 }
 
 #[test]
-fn test_help_flag() {
+fn test_flag_help() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -53,7 +53,7 @@ fn test_help_flag() {
 }
 
 #[test]
-fn test_h_flag() {
+fn test_flag_h() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -72,7 +72,7 @@ fn test_h_flag() {
 }
 
 #[test]
-fn test_version_flag() {
+fn test_flag_version() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -92,7 +92,7 @@ fn test_version_flag() {
 }
 
 #[test]
-fn test_version_subcommand() {
+fn test_subcommand_version() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -110,7 +110,7 @@ fn test_version_subcommand() {
 }
 
 #[test]
-fn test_debug_flag() {
+fn test_flag_debug() {
     let initial_workdir = std::env::current_dir().unwrap();
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
