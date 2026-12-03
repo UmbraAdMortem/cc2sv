@@ -8,5 +8,3 @@ mod workdir;
 // Re-exports CLI types so other modules can use crate::cli::{Cli, Commands, ConfigOptions}.
 pub(crate) use cli::{Cli, Commands, ConfigOptions};
 pub(crate) use workdir::Workdir;
-
-// None of these lines are public outside the crate.

@@ -10,7 +10,7 @@ mod cli;
 mod config;
 
 use crate::cli::{Cli, Commands, ConfigOptions, Workdir};
-use crate::config::collections::ConfigCollection;
+use crate::config::collection::Branchs;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
@@ -85,7 +85,7 @@ impl CCSV {
     }
 
     fn config(&self, _options: &ConfigOptions) -> Result<()> {
-        let config = ConfigCollection::new();
+        let config = Branchs::new();
 
         let serialized = toml::to_string_pretty(&config)?;
         println!("{serialized}");

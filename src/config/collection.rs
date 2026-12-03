@@ -8,15 +8,15 @@ use std::{
 
 #[derive(Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
-pub(crate) struct ConfigCollection {
-    branches: Vec<(String, BranchConfig)>,
-    default: BranchConfig,
+pub(crate) struct Branchs {
+    branches: Vec<(String, Directories)>,
+    default: Directories,
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
-struct BranchConfig(BTreeMap<(Reverse<usize>, PathBuf), Config>);
+struct Directories(BTreeMap<(Reverse<usize>, PathBuf), Config>);
 
-impl BranchConfig {
+impl Directories {
     fn insert(&mut self, config: Config) {
         let path = config.directory.clone();
         self.0.insert((Reverse(Self::depth(&path)), path), config);
@@ -29,7 +29,7 @@ impl BranchConfig {
     }
 }
 
-impl Serialize for BranchConfig {
+impl Serialize for Directories {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -38,7 +38,7 @@ impl Serialize for BranchConfig {
     }
 }
 
-impl<'de> Deserialize<'de> for BranchConfig {
+impl<'de> Deserialize<'de> for Directories {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
@@ -52,12 +52,12 @@ impl<'de> Deserialize<'de> for BranchConfig {
     }
 }
 
-impl ConfigCollection {
+impl Branchs {
     pub(crate) fn new() -> Self {
-        let mut directories = BranchConfig::default();
+        let mut directories = Directories::default();
         directories.insert(Config::new());
 
-        ConfigCollection {
+        Branchs {
             default: directories,
             branches: Vec::new(),
         }
@@ -69,16 +69,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn branch_configs_round_trip_as_value_sequences() {
-        let mut collection = ConfigCollection::new();
-        let mut branch = BranchConfig::default();
+    fn test_serialize_deserialize_equality() {
+        let mut collection = Branchs::new();
+        let mut branch = Directories::default();
         branch.insert(Config::new());
         collection
             .branches
             .push(("^release/.*".to_string(), branch));
 
         let serialized = toml::to_string_pretty(&collection).unwrap();
-        let deserialized: ConfigCollection = toml::from_str(&serialized).unwrap();
+        let deserialized: Branchs = toml::from_str(&serialized).unwrap();
 
         println!("\ncollection:  \n{:?}", collection);
         println!("deserialized:\n{:?}", deserialized);
