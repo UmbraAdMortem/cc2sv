@@ -5,19 +5,19 @@ use std::{
     path::{Component, PathBuf},
 };
 
-use crate::config::VersionStrategy::Increment;
+use crate::config_collection::VersionStrategy::Increment;
 
 #[derive(Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
-pub(crate) struct Config {
+pub(crate) struct ConfigCollection {
     default: BranchConfig,
     branches: Vec<(String, BranchConfig)>,
 }
 
-type BranchConfig = BTreeMap<(Reverse<usize>, PathBuf), DirectoryConfig>;
+type BranchConfig = BTreeMap<(Reverse<usize>, PathBuf), Config>;
 
 #[derive(Debug, Deserialize, Serialize)]
-struct DirectoryConfig {
+struct Config {
     changelog_file: Option<PathBuf>,
     changelog_template_file: Option<PathBuf>,
     version_file: Option<PathBuf>,
@@ -33,14 +33,14 @@ enum VersionStrategy {
     Offset,
 }
 
-impl Config {
+impl ConfigCollection {
     pub(crate) fn new() -> Self {
         let mut directories = BranchConfig::new();
 
         let path = PathBuf::from(".");
-        directories.insert((Reverse(Self::depth(&path)), path), DirectoryConfig::new());
+        directories.insert((Reverse(Self::depth(&path)), path), Config::new());
 
-        Config {
+        ConfigCollection {
             default: directories,
             branches: Vec::new(),
         }
@@ -53,9 +53,9 @@ impl Config {
     }
 }
 
-impl DirectoryConfig {
+impl Config {
     fn new() -> Self {
-        DirectoryConfig {
+        Config {
             changelog_file: None,
             changelog_template_file: None,
             version_file: None,
