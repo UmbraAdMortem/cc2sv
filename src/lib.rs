@@ -9,8 +9,7 @@
 mod cli;
 mod config;
 
-use crate::cli::{Cli, Commands, ConfigOptions, Workdir};
-use crate::config::collection::Branchs;
+use crate::cli::{Cli, Commands, Workdir};
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
@@ -70,7 +69,7 @@ impl CCSV {
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
         match &cli.command {
-            Some(Commands::Config(options)) => self.config(options)?,
+            Some(Commands::Config(options)) => crate::cli::config::run(options)?,
             Some(Commands::Version { .. } | Commands::Log | Commands::Validate { .. }) => {
                 // TODO: implement version subcommand
                 // TODO: implement log subcommand
@@ -81,14 +80,6 @@ impl CCSV {
         }
 
         self.workdir.pop_cd(cli.debug)?;
-        Ok(())
-    }
-
-    fn config(&self, _options: &ConfigOptions) -> Result<()> {
-        let config = Branchs::new();
-
-        let serialized = toml::to_string_pretty(&config)?;
-        println!("{serialized}");
         Ok(())
     }
 }

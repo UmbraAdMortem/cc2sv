@@ -2,9 +2,14 @@
 // Declares cli.rs and makes it accessible within this crate.
 mod cli;
 
+// Declares config.rs as the config command handler and exposes it within the crate.
+pub(crate) mod config;
+
 // Declares workdir.rs as a private submodule.
 mod workdir;
 
 // Re-exports CLI types so other modules can use crate::cli::{Cli, Commands, ConfigOptions}.
 pub(crate) use cli::{Cli, Commands, ConfigOptions};
+
+// Re-exports Workdir for use by other modules in the crate.
 pub(crate) use workdir::Workdir;
