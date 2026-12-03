@@ -5,14 +5,14 @@ use std::{
     path::{Component, PathBuf},
 };
 
-#[derive(Debug, Default, Deserialize, Serialize)]
+#[derive(Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
 pub(crate) struct ConfigCollection {
     branches: Vec<(String, BranchConfig)>,
     default: BranchConfig,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 struct BranchConfig(BTreeMap<(Reverse<usize>, PathBuf), Config>);
 
 impl BranchConfig {
@@ -51,7 +51,7 @@ impl<'de> Deserialize<'de> for BranchConfig {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub(crate) struct Config {
     directory: PathBuf,
     changelog_file: PathBuf,
@@ -111,12 +111,9 @@ mod tests {
         let serialized = toml::to_string_pretty(&collection).unwrap();
         let deserialized: ConfigCollection = toml::from_str(&serialized).unwrap();
 
-        assert_eq!(deserialized.default.0.len(), 1);
-        let ((Reverse(depth), path), config) = deserialized.default.0.iter().next().unwrap();
-        assert_eq!(path, &config.directory);
-        assert_eq!(*depth, BranchConfig::depth(path));
-        assert_eq!(deserialized.branches.len(), 1);
-        assert_eq!(deserialized.branches[0].0, "^release/.*");
-        assert_eq!(deserialized.branches[0].1.0.len(), 1);
+        println!("\ncollection:  \n{:?}", collection);
+        println!("deserialized:\n{:?}", deserialized);
+
+        assert_eq!(deserialized, collection);
     }
 }
