@@ -7,10 +7,10 @@
 #![deny(missing_docs)]
 
 mod cli;
-mod config_collection;
+mod config;
 
 use crate::cli::{Cli, Commands, ConfigOptions, Workdir};
-use crate::config_collection::ConfigCollection;
+use crate::config::collections::ConfigCollection;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;

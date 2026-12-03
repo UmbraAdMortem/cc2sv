@@ -1,3 +1,4 @@
+use super::Config;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::{
     cmp::Reverse,
@@ -51,24 +52,6 @@ impl<'de> Deserialize<'de> for BranchConfig {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
-pub(crate) struct Config {
-    directory: PathBuf,
-    changelog_file: PathBuf,
-    changelog_template_file: PathBuf,
-    version_file: PathBuf,
-    version_file_key: String,
-    version_template: String,
-    version_strategy: VersionStrategy,
-}
-
-#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-enum VersionStrategy {
-    Offset,
-    Increment,
-}
-
 impl ConfigCollection {
     pub(crate) fn new() -> Self {
         let mut directories = BranchConfig::default();
@@ -77,20 +60,6 @@ impl ConfigCollection {
         ConfigCollection {
             default: directories,
             branches: Vec::new(),
-        }
-    }
-}
-
-impl Config {
-    pub(crate) fn new() -> Self {
-        Config {
-            directory: PathBuf::from("."),
-            changelog_file: PathBuf::new(),
-            changelog_template_file: PathBuf::new(),
-            version_file: PathBuf::new(),
-            version_file_key: String::new(),
-            version_template: "v{}.{}.{}".into(),
-            version_strategy: VersionStrategy::Offset,
         }
     }
 }
