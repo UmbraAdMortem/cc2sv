@@ -128,6 +128,33 @@ fn test_subcommand_log() {
 }
 
 #[test]
+fn test_subcommand_examples() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.contains("rust"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_php_is_not_recognized() {
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples", "php"]))
+            .run()
+            .is_err()
+    );
+}
+
+#[test]
 fn test_subcommand_config() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();

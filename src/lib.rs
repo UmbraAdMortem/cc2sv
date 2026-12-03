@@ -70,6 +70,7 @@ impl CCSV {
 
         match &cli.command {
             Some(Commands::Config(options)) => crate::cli::config::run(options)?,
+            Some(Commands::Examples { command }) => crate::cli::examples::run(command.as_ref())?,
             Some(Commands::Version { .. } | Commands::Log | Commands::Validate { .. }) => {
                 // TODO: implement version subcommand
                 // TODO: implement log subcommand

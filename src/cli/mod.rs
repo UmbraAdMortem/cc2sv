@@ -4,6 +4,7 @@ mod cli;
 
 // Declares config.rs as the config command handler and exposes it within the crate.
 pub(crate) mod config;
+pub(crate) mod examples;
 
 // Declares workdir.rs as a private submodule.
 mod workdir;

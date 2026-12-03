@@ -1,3 +1,4 @@
+use super::examples::ExamplesCommands;
 use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
 
@@ -84,6 +85,11 @@ pub(crate) enum Commands {
     Validate {
         #[arg(value_name = "FILEPATH_OR_MESSAGE", required = true)]
         file_or_message: String,
+    },
+    /// Print list of available examples
+    Examples {
+        #[command(subcommand)]
+        command: Option<ExamplesCommands>,
     },
 }
 
