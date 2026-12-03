@@ -1,5 +1,8 @@
+mod workdir;
+
 use clap::{Args, Parser, Subcommand};
 use std::path::PathBuf;
+pub(crate) use workdir::Workdir;
 
 #[derive(Parser)]
 #[command(

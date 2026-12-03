@@ -8,11 +8,9 @@
 
 mod cli;
 mod config_collection;
-mod workdir;
 
-use crate::cli::{Cli, Commands, ConfigOptions};
+use crate::cli::{Cli, Commands, ConfigOptions, Workdir};
 use crate::config_collection::ConfigCollection;
-use crate::workdir::Workdir;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
