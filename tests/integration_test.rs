@@ -135,13 +135,13 @@ fn test_subcommand_config() {
     assert!(
         CCSV::new(args(&["target/debug/cc2sv", ".", "config"]))
             .run()
-            .is_err()
+            .is_ok()
     );
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
 
-    assert!(out.is_empty());
+    assert!(!out.is_empty());
     assert!(err.is_empty());
 }
 

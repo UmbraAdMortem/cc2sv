@@ -10,12 +10,12 @@ mod cli;
 mod config_collection;
 mod workdir;
 
-use crate::cli::{Cli, Commands};
+use crate::cli::{Cli, Commands, ConfigOptions};
+use crate::config_collection::ConfigCollection;
 use crate::workdir::Workdir;
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
-use config_collection::ConfigCollection;
 
 /// Public intervate of the `ccsv` libreary package
 pub struct CCSV {
@@ -71,23 +71,26 @@ impl CCSV {
 
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        if matches!(
-            &cli.command,
-            Some(
-                Commands::Version { .. }
-                    | Commands::Log
-                    | Commands::Config(_)
-                    | Commands::Validate { .. }
-            )
-        ) {
-            // TODO: implement version subcommand
-            // TODO: implement log subcommand
-            // TODO: implement config subcommand
-            // TODO: implement validate subcommand
-            return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+        match &cli.command {
+            Some(Commands::Config(options)) => self.config(options)?,
+            Some(Commands::Version { .. } | Commands::Log | Commands::Validate { .. }) => {
+                // TODO: implement version subcommand
+                // TODO: implement log subcommand
+                // TODO: implement validate subcommand
+                return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+            }
+            None => {}
         }
 
         self.workdir.pop_cd(cli.debug)?;
+        Ok(())
+    }
+
+    fn config(&self, _options: &ConfigOptions) -> Result<()> {
+        let config = ConfigCollection::new();
+
+        let serialized = toml::to_string_pretty(&config)?;
+        println!("{serialized}");
         Ok(())
     }
 }
