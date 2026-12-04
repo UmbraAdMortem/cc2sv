@@ -1,7 +1,7 @@
-use crate::config::collection::Branchs;
+use crate::config::collection::Branches;
 
 // Reserved for when the Rust example command is implemented.
 #[allow(dead_code)]
-pub(crate) fn default_repo_config() -> Branchs {
-    Branchs::new()
+pub(crate) fn default_repo_config() -> Branches {
+    Branches::new()
 }
