@@ -4,17 +4,17 @@ use std::path::PathBuf;
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub(crate) struct Config {
     pub(crate) directory: PathBuf,
-    changelog_file: PathBuf,
-    changelog_template_file: PathBuf,
-    version_file: PathBuf,
-    version_file_key: String,
-    version_template: String,
-    version_strategy: VersionStrategy,
+    pub(crate) changelog_file: PathBuf,
+    pub(crate) changelog_template_file: PathBuf,
+    pub(crate) version_file: PathBuf,
+    pub(crate) version_file_key: String,
+    pub(crate) version_template: String,
+    pub(crate) version_strategy: VersionStrategy,
 }
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-enum VersionStrategy {
+pub(crate) enum VersionStrategy {
     Offset,
     Increment,
 }

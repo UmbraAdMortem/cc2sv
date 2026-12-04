@@ -9,8 +9,8 @@ use std::{
 #[derive(Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
 pub(crate) struct Branches {
-    branches: Vec<(String, Directories)>,
-    default: Directories,
+    pub(crate) default: Directories,
+    pub(crate) branches: Vec<(String, Directories)>,
 }
 
 impl Branches {
@@ -26,7 +26,7 @@ impl Branches {
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
-struct Directories(BTreeMap<(Reverse<usize>, PathBuf), Config>);
+pub(crate) struct Directories(BTreeMap<(Reverse<usize>, PathBuf), Config>);
 
 impl Directories {
     fn insert(&mut self, config: Config) {
@@ -38,6 +38,16 @@ impl Directories {
         path.components()
             .filter(|component| matches!(component, Component::Normal(_)))
             .count()
+    }
+}
+
+impl From<Vec<Config>> for Directories {
+    fn from(configs: Vec<Config>) -> Self {
+        let mut directories = Self::default();
+        for config in configs {
+            directories.insert(config);
+        }
+        directories
     }
 }
 
@@ -56,11 +66,7 @@ impl<'de> Deserialize<'de> for Directories {
         D: Deserializer<'de>,
     {
         let configs = Vec::<Config>::deserialize(deserializer)?;
-        let mut branch = Self::default();
-        for config in configs {
-            branch.insert(config);
-        }
-        Ok(branch)
+        Ok(Self::from(configs))
     }
 }
 
