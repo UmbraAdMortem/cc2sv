@@ -13,6 +13,18 @@ pub(crate) struct Branchs {
     default: Directories,
 }
 
+impl Branchs {
+    pub(crate) fn new() -> Self {
+        let mut directories = Directories::default();
+        directories.insert(Config::new());
+
+        Branchs {
+            default: directories,
+            branches: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Directories(BTreeMap<(Reverse<usize>, PathBuf), Config>);
 
@@ -49,18 +61,6 @@ impl<'de> Deserialize<'de> for Directories {
             branch.insert(config);
         }
         Ok(branch)
-    }
-}
-
-impl Branchs {
-    pub(crate) fn new() -> Self {
-        let mut directories = Directories::default();
-        directories.insert(Config::new());
-
-        Branchs {
-            default: directories,
-            branches: Vec::new(),
-        }
     }
 }
 
