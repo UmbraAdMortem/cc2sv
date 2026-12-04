@@ -2,6 +2,8 @@ use clap::{CommandFactory, Subcommand};
 
 use crate::cli::Cli;
 
+pub(crate) mod rust;
+
 #[derive(Subcommand)]
 pub(crate) enum ExamplesCommands {
     /// Print config for simple Rust repository
@@ -9,7 +11,7 @@ pub(crate) enum ExamplesCommands {
 }
 
 pub(crate) fn run(command: Option<&ExamplesCommands>) -> anyhow::Result<()> {
-    if command.is_none() {
+    let Some(command) = command else {
         let commands = Cli::command()
             .find_subcommand_mut("examples")
             .expect("examples subcommand is defined")
@@ -24,7 +26,16 @@ pub(crate) fn run(command: Option<&ExamplesCommands>) -> anyhow::Result<()> {
 
         print!("\x1b[1;4mList of configuration examples:\x1b[0m{command_list}\n");
         return Ok(());
-    }
+    };
 
-    return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+    #[allow(unreachable_patterns)]
+    match command {
+        ExamplesCommands::Rust => {
+            let config = rust::default_repo_config();
+            let serialized = toml::to_string_pretty(&config)?;
+            println!("{serialized}");
+            Ok(())
+        }
+        _ => Err(anyhow::anyhow!("Feature has not been implemented yet")),
+    }
 }
