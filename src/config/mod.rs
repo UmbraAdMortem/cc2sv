@@ -6,4 +6,4 @@ pub(crate) mod collection;
 mod config;
 
 // Re-exports Config so sibling code can use crate::config::Config without naming the inner config module.
-pub(crate) use config::Config;
+pub(crate) use config::{Config, VersionStrategy};

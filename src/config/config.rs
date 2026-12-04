@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub(crate) struct Config {
     pub(crate) directory: PathBuf,
     pub(crate) changelog_file: PathBuf,
@@ -12,7 +12,7 @@ pub(crate) struct Config {
     pub(crate) version_strategy: VersionStrategy,
 }
 
-#[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum VersionStrategy {
     Offset,

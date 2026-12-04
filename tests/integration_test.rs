@@ -155,6 +155,24 @@ fn test_subcommand_examples_php_is_not_recognized() {
 }
 
 #[test]
+fn test_subcommand_examples_rust() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples", "rust"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.contains("Cargo.toml"));
+    assert!(err.is_empty());
+}
+
+#[test]
 fn test_subcommand_config() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
