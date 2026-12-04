@@ -1,10 +1,10 @@
 use crate::config::{
     Config, VersionStrategy,
-    collection::{Branches, Directories},
+    collection::{Collection, Directories},
 };
 use std::path::PathBuf;
 
-pub(crate) fn default_repo_config() -> Branches {
+pub(crate) fn default_repo_config() -> Collection {
     let default_config = Config {
         changelog_file: PathBuf::from("CHANGELOG.md"),
         version_file: PathBuf::from("Cargo.toml"),
@@ -16,12 +16,12 @@ pub(crate) fn default_repo_config() -> Branches {
         ..default_config.clone()
     };
 
-    Branches {
+    Collection {
         default: Directories::from(vec![default_config]),
         branches: vec![(
             "^(main|master)$".into(),
             Directories::from(vec![main_config]),
         )],
-        ..Branches::new()
+        ..Collection::new()
     }
 }

@@ -8,17 +8,17 @@ use std::{
 
 #[derive(Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(default)]
-pub(crate) struct Branches {
+pub(crate) struct Collection {
     pub(crate) default: Directories,
     pub(crate) branches: Vec<(String, Directories)>,
 }
 
-impl Branches {
+impl Collection {
     pub(crate) fn new() -> Self {
         let mut directories = Directories::default();
         directories.insert(Config::new());
 
-        Branches {
+        Collection {
             default: directories,
             branches: Vec::new(),
         }
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn test_serialize_deserialize_equality() {
-        let mut collection = Branches::new();
+        let mut collection = Collection::new();
         let mut branch = Directories::default();
         branch.insert(Config::new());
         collection
@@ -84,7 +84,7 @@ mod tests {
             .push(("^release/.*".to_string(), branch));
 
         let serialized = toml::to_string_pretty(&collection).unwrap();
-        let deserialized: Branches = toml::from_str(&serialized).unwrap();
+        let deserialized: Collection = toml::from_str(&serialized).unwrap();
 
         println!("\ncollection:  \n{:?}", collection);
         println!("deserialized:\n{:?}", deserialized);
