@@ -2,7 +2,7 @@
 <project version="4">
   <component name="AgentCommitMessageProject"><![CDATA[{
   "mode": "CUSTOM",
-  "instruction": "Avoid overly verbose descriptions or unnecessary details.\nUse conventional commit message syntax"
+  "instruction": "Use conventional commit message syntax.\nAvoid overly verbose descriptions or unnecessary details."
 }]]></component>
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
