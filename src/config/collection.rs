@@ -76,7 +76,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_serialize_deserialize_equality() {
+    fn test_serialize_deserialize_equality_yaml() {
         let mut collection = Collection::new();
         let mut branch = Directories::default();
         branch.insert(Config::new());
@@ -86,10 +86,34 @@ mod tests {
 
         let serialized = serde_yaml::to_string(&collection).unwrap();
         let deserialized: Collection = serde_yaml::from_str(&serialized).unwrap();
+        assert_eq!(deserialized, collection);
+    }
 
-        println!("\ncollection:  \n{:?}", collection);
-        println!("deserialized:\n{:?}", deserialized);
+    #[test]
+    fn test_serialize_deserialize_equality_toml() {
+        let mut collection = Collection::new();
+        let mut branch = Directories::default();
+        branch.insert(Config::new());
+        collection
+            .branches
+            .insert("^release/.*".to_string(), branch);
 
+        let serialized = toml::to_string_pretty(&collection).unwrap();
+        let deserialized: Collection = toml::from_str(&serialized).unwrap();
+        assert_eq!(deserialized, collection);
+    }
+
+    #[test]
+    fn test_serialize_deserialize_equality_json() {
+        let mut collection = Collection::new();
+        let mut branch = Directories::default();
+        branch.insert(Config::new());
+        collection
+            .branches
+            .insert("^release/.*".to_string(), branch);
+
+        let serialized = serde_json::to_string_pretty(&collection).unwrap();
+        let deserialized: Collection = serde_json::from_str(&serialized).unwrap();
         assert_eq!(deserialized, collection);
     }
 }

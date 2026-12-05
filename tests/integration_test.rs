@@ -155,7 +155,7 @@ fn test_subcommand_examples_php_is_not_recognized() {
 }
 
 #[test]
-fn test_subcommand_examples_rust() {
+fn test_subcommand_examples_rust_toml() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -168,12 +168,75 @@ fn test_subcommand_examples_rust() {
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
 
+    assert!(out.contains("[[default]]"));
     assert!(out.contains("Cargo.toml"));
     assert!(err.is_empty());
 }
 
 #[test]
-fn test_subcommand_config() {
+fn test_subcommand_examples_rust_yaml() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--yaml"
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("default:"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_rust_json() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--json"
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("\"default\""));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_output_formats_are_exclusive() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--yaml",
+            "--json",
+        ]))
+        .run()
+        .is_err()
+    );
+}
+
+#[test]
+fn test_subcommand_config_toml() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
@@ -186,8 +249,57 @@ fn test_subcommand_config() {
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
 
-    assert!(!out.is_empty());
+    assert!(out.contains("[[default]]"));
     assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_yaml() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "config", "--yaml"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("default:"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_json() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "config", "--json"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("\"default\""));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_output_formats_are_exclusive() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "config",
+            "--toml",
+            "--yaml",
+        ]))
+        .run()
+        .is_err()
+    );
 }
 
 #[test]

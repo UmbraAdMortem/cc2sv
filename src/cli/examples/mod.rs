@@ -1,13 +1,13 @@
 use clap::{CommandFactory, Subcommand};
 
-use crate::cli::Cli;
+use crate::cli::{Cli, OutputFormatOptions};
 
 pub(crate) mod rust;
 
 #[derive(Subcommand)]
 pub(crate) enum ExamplesCommands {
     /// Print config for simple Rust repository
-    Rust,
+    Rust(OutputFormatOptions),
 }
 
 pub(crate) fn run(command: Option<&ExamplesCommands>) -> anyhow::Result<()> {
@@ -30,9 +30,9 @@ pub(crate) fn run(command: Option<&ExamplesCommands>) -> anyhow::Result<()> {
 
     #[allow(unreachable_patterns)]
     match command {
-        ExamplesCommands::Rust => {
+        ExamplesCommands::Rust(output_format) => {
             let config = rust::default_repo_config();
-            let serialized = serde_yaml::to_string(&config)?;
+            let serialized = output_format.serialize(&config)?;
             println!("{serialized}");
             Ok(())
         }

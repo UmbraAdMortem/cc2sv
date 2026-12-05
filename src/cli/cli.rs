@@ -93,9 +93,18 @@ pub(crate) enum Commands {
     },
 }
 
-#[derive(Args)]
-#[group(multiple = false)]
+#[derive(Args, Default)]
 pub(crate) struct ConfigOptions {
+    #[command(flatten)]
+    pub(crate) output_format: OutputFormatOptions,
+
+    #[command(flatten)]
+    source: ConfigSourceOptions,
+}
+
+#[derive(Args, Default)]
+#[group(multiple = false)]
+struct ConfigSourceOptions {
     #[arg(
         long,
         short,
@@ -143,4 +152,40 @@ pub(crate) struct ConfigOptions {
         long_help = "Print configuration merged from:\n  built-in defaults\n  repository-level settings\n  local subdirectory settings\n  environment variables\n  the selected file\n  command-line overrides"
     )]
     cli: bool,
+}
+
+#[derive(Args, Default)]
+pub(crate) struct OutputFormatOptions {
+    #[arg(
+        long,
+        help = "Format output as YAML",
+        conflicts_with_all = ["toml", "json"]
+    )]
+    yaml: bool,
+
+    #[arg(
+        long,
+        help = "Format output as TOML",
+        conflicts_with_all = ["yaml", "json"]
+    )]
+    toml: bool,
+
+    #[arg(
+        long,
+        help = "Format output as JSON",
+        conflicts_with_all = ["yaml", "toml"]
+    )]
+    json: bool,
+}
+
+impl OutputFormatOptions {
+    pub(crate) fn serialize<T: serde::Serialize>(&self, value: &T) -> anyhow::Result<String> {
+        if self.yaml {
+            Ok(serde_yaml::to_string(value)?)
+        } else if self.json {
+            Ok(serde_json::to_string_pretty(value)?)
+        } else {
+            Ok(toml::to_string_pretty(value)?)
+        }
+    }
 }

@@ -10,7 +10,7 @@ pub(crate) mod examples;
 mod workdir;
 
 // Re-exports CLI types so other modules can use crate::cli::{Cli, Commands, ConfigOptions}.
-pub(crate) use cli::{Cli, Commands, ConfigOptions};
+pub(crate) use cli::{Cli, Commands, ConfigOptions, OutputFormatOptions};
 
 // Re-exports Workdir for use by other modules in the crate.
 pub(crate) use workdir::Workdir;
