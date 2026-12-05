@@ -7,10 +7,9 @@
 #![deny(missing_docs)]
 
 mod cli;
-mod workdir;
+mod config;
 
-use crate::cli::{Cli, Commands};
-use crate::workdir::Workdir;
+use crate::cli::{Cli, Commands, Workdir};
 use anyhow::Result;
 use clap::Parser;
 use clap::error::ErrorKind;
@@ -69,23 +68,19 @@ impl CCSV {
 
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        if matches!(
-            &cli.command,
-            Some(
-                Commands::Version { .. }
-                    | Commands::Log
-                    | Commands::Config(_)
-                    | Commands::Validate { .. }
-            )
-        ) {
-            // TODO: implement version subcommand
-            // TODO: implement log subcommand
-            // TODO: implement config subcommand
-            // TODO: implement validate subcommand
-            return Err(anyhow::anyhow!("Feature has not been implemented yet"));
-        }
+        let result: Result<()> = match &cli.command {
+            Some(Commands::Config(options)) => crate::cli::config::run(options),
+            Some(Commands::Examples { command }) => crate::cli::examples::run(command.as_ref()),
+            Some(Commands::Version { .. } | Commands::Log | Commands::Validate { .. }) => {
+                // TODO: implement version subcommand
+                // TODO: implement log subcommand
+                // TODO: implement validate subcommand
+                Err(anyhow::anyhow!("Feature has not been implemented yet"))
+            }
+            None => Err(anyhow::anyhow!("Feature has not been implemented yet")),
+        };
 
         self.workdir.pop_cd(cli.debug)?;
-        Ok(())
+        return result;
     }
 }

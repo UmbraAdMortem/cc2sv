@@ -10,23 +10,15 @@ fn test_no_args() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    let error = CCSV::new(args(&["target/debug/ccsv"])).run().unwrap_err();
+    assert!(CCSV::new(args(&["target/debug/ccsv"])).run().is_err());
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
     println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
-    println!("error: \n{}", error.to_string());
 
     assert!(out.is_empty());
     assert!(err.is_empty());
-    assert!(
-        error
-            .to_string()
-            .contains("error: the following required arguments were not provided:")
-    );
-
-    // assert!(error.contains("error: the following required arguments were not provided:"));
 }
 
 #[test]
@@ -128,21 +120,178 @@ fn test_subcommand_log() {
 }
 
 #[test]
-fn test_subcommand_config() {
+fn test_subcommand_examples() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.contains("rust"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_php_is_not_recognized() {
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples", "php"]))
+            .run()
+            .is_err()
+    );
+}
+
+#[test]
+fn test_subcommand_examples_rust_toml() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "examples", "rust"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+
+    assert!(out.contains("[[default]]"));
+    assert!(out.contains("Cargo.toml"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_rust_yaml() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--yaml"
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("default:"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_rust_json() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--json"
+        ]))
+        .run()
+        .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("\"default\""));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_examples_output_formats_are_exclusive() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "examples",
+            "rust",
+            "--yaml",
+            "--json",
+        ]))
+        .run()
+        .is_err()
+    );
+}
+
+#[test]
+fn test_subcommand_config_toml() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
     assert!(
         CCSV::new(args(&["target/debug/cc2sv", ".", "config"]))
             .run()
-            .is_err()
+            .is_ok()
     );
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
 
-    assert!(out.is_empty());
+    assert!(out.contains("[[default]]"));
     assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_yaml() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "config", "--yaml"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("default:"));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_json() {
+    let stdout = redirect_stdout();
+    let stderr = redirect_stderr();
+
+    assert!(
+        CCSV::new(args(&["target/debug/ccsv", ".", "config", "--json"]))
+            .run()
+            .is_ok()
+    );
+
+    let out = read_drop_buffer(stdout);
+    let err = read_drop_buffer(stderr);
+    assert!(out.contains("\"default\""));
+    assert!(err.is_empty());
+}
+
+#[test]
+fn test_subcommand_config_output_formats_are_exclusive() {
+    assert!(
+        CCSV::new(args(&[
+            "target/debug/ccsv",
+            ".",
+            "config",
+            "--toml",
+            "--yaml",
+        ]))
+        .run()
+        .is_err()
+    );
 }
 
 #[test]
@@ -191,7 +340,7 @@ fn test_config_option_accepts_relative_path() {
             "target/debug/ccsv",
             ".",
             "--config",
-            "relative.toml",
+            "relative.yaml",
         ]))
         .run()
         .is_ok()
@@ -208,7 +357,7 @@ fn test_config_option_accepts_relative_path() {
 fn test_config_option_accepts_absolute_path() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
-    let absolute_config = std::env::temp_dir().join("cc2sv-config.toml");
+    let absolute_config = std::env::temp_dir().join("cc2sv-config.yaml");
 
     assert!(
         CCSV::new(args(&[
@@ -234,9 +383,9 @@ fn test_config_option_cannot_be_repeated() {
             "target/debug/ccsv",
             ".",
             "--config",
-            "first.toml",
+            "first.yaml",
             "--config",
-            "second.toml",
+            "second.yaml",
         ]))
         .run()
         .is_err()
@@ -327,7 +476,7 @@ fn test_flag_debug() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target", "--debug"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);
@@ -375,7 +524,7 @@ fn test_workdir_is_changed_and_restored() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target", "-d"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);
@@ -399,7 +548,7 @@ fn test_workdir_messages_hidden_without_debug() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);

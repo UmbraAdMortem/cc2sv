@@ -1,0 +1,62 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug unit tests in library 'ccsv'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test"
+                ]
+            }
+        },
+        {
+            "name": "Debug executable 'ccsv'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=ccsv"
+                ]
+            },
+            "preRunCommands": [
+                "settings set target.run-args ${input:ccsvArg}"
+            ]
+        },
+        {
+            "name": "Debug unit tests in executable 'ccsv'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--bin=ccsv"
+                ]
+            }
+        },
+        {
+            "name": "Debug integration test 'integration_test'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--test=integration_test"
+                ]
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "ccsvArg",
+            "type": "promptString",
+            "description": "CLI arguments",
+            "default": ""
+        }
+    ]
+}

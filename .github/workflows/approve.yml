@@ -1,0 +1,39 @@
+name: Approve successful PRs
+
+on:
+  workflow_run:
+    workflows: [ CI ]
+    types: [ completed ]
+
+permissions: { }
+
+jobs:
+  approve:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Approve pull request
+        env:
+          GH_TOKEN: ${{ secrets.APPROVAL_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure the APPROVAL_TOKEN secret to enable automatic approvals."
+            exit 1
+          fi
+          if [ -z "$PR_NUMBER" ]; then
+            echo "::error::Could not determine the pull request associated with the successful CI run."
+            exit 1
+          fi
+
+          test_conclusion="$(gh run view "$RUN_ID" --repo "$GH_REPOSITORY" \
+            --json jobs --jq '.jobs[] | select(.name == "Tests") | .conclusion')"
+          if [ "$test_conclusion" != "success" ]; then
+            echo "::error::The Tests job did not conclude successfully (conclusion: ${test_conclusion:-missing})."
+            exit 1
+          fi
+
+          gh pr review "$PR_NUMBER" --repo "$GH_REPOSITORY" --approve \
+            --body "CI tests and coverage passed."
