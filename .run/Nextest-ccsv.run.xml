@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Nextest" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
+    <configuration default="false" name="Nextest-ccsv" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
     <option name="buildProfileId" value="test" />
     <option name="command" value="nextest run --workspace" />
     <option name="workingDirectory" value="file://$PROJECT_DIR$" />
