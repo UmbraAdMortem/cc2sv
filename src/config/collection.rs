@@ -1,4 +1,5 @@
 use super::Config;
+use indexmap::IndexMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::{
     cmp::Reverse,
@@ -10,7 +11,7 @@ use std::{
 #[serde(default)]
 pub(crate) struct Collection {
     pub(crate) default: Directories,
-    pub(crate) branches: Vec<(String, Directories)>,
+    pub(crate) branches: IndexMap<String, Directories>,
 }
 
 impl Collection {
@@ -20,7 +21,7 @@ impl Collection {
 
         Collection {
             default: directories,
-            branches: Vec::new(),
+            branches: IndexMap::new(),
         }
     }
 }
@@ -81,7 +82,7 @@ mod tests {
         branch.insert(Config::new());
         collection
             .branches
-            .push(("^release/.*".to_string(), branch));
+            .insert("^release/.*".to_string(), branch);
 
         let serialized = serde_yaml::to_string(&collection).unwrap();
         let deserialized: Collection = serde_yaml::from_str(&serialized).unwrap();

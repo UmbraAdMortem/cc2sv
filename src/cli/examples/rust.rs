@@ -2,6 +2,7 @@ use crate::config::{
     Config, VersionStrategy,
     collection::{Collection, Directories},
 };
+use indexmap::IndexMap;
 use std::path::PathBuf;
 
 pub(crate) fn default_repo_config() -> Collection {
@@ -18,10 +19,10 @@ pub(crate) fn default_repo_config() -> Collection {
 
     Collection {
         default: Directories::from(vec![default_config]),
-        branches: vec![(
+        branches: IndexMap::from([(
             "^(main|master)$".into(),
             Directories::from(vec![main_config]),
-        )],
+        )]),
         ..Collection::new()
     }
 }
