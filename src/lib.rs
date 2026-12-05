@@ -68,19 +68,19 @@ impl CCSV {
 
         self.workdir.push_cd(&cli.workdir, cli.debug)?;
 
-        match &cli.command {
-            Some(Commands::Config(options)) => crate::cli::config::run(options)?,
-            Some(Commands::Examples { command }) => crate::cli::examples::run(command.as_ref())?,
+        let result: Result<()> = match &cli.command {
+            Some(Commands::Config(options)) => crate::cli::config::run(options),
+            Some(Commands::Examples { command }) => crate::cli::examples::run(command.as_ref()),
             Some(Commands::Version { .. } | Commands::Log | Commands::Validate { .. }) => {
                 // TODO: implement version subcommand
                 // TODO: implement log subcommand
                 // TODO: implement validate subcommand
-                return Err(anyhow::anyhow!("Feature has not been implemented yet"));
+                Err(anyhow::anyhow!("Feature has not been implemented yet"))
             }
-            None => {}
-        }
+            None => Err(anyhow::anyhow!("Feature has not been implemented yet")),
+        };
 
         self.workdir.pop_cd(cli.debug)?;
-        Ok(())
+        return result;
     }
 }

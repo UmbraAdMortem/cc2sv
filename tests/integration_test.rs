@@ -10,23 +10,15 @@ fn test_no_args() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
 
-    let error = CCSV::new(args(&["target/debug/ccsv"])).run().unwrap_err();
+    assert!(CCSV::new(args(&["target/debug/ccsv"])).run().is_err());
 
     let out = read_drop_buffer(stdout);
     let err = read_drop_buffer(stderr);
     println!("\nstdout:\n{}", out);
     println!("stderr:\n{}", err);
-    println!("error: \n{}", error.to_string());
 
     assert!(out.is_empty());
     assert!(err.is_empty());
-    assert!(
-        error
-            .to_string()
-            .contains("error: the following required arguments were not provided:")
-    );
-
-    // assert!(error.contains("error: the following required arguments were not provided:"));
 }
 
 #[test]
@@ -484,7 +476,7 @@ fn test_flag_debug() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target", "--debug"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);
@@ -532,7 +524,7 @@ fn test_workdir_is_changed_and_restored() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target", "-d"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);
@@ -556,7 +548,7 @@ fn test_workdir_messages_hidden_without_debug() {
     assert!(
         CCSV::new(args(&["target/debug/ccsv", "./target"]))
             .run()
-            .is_ok()
+            .is_err()
     );
 
     let out = read_drop_buffer(stdout);

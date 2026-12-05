@@ -26,7 +26,7 @@ and change-logs by parsing conventional commits
 )]
 pub(crate) struct Cli {
     /// Directory whose repository history should be analyzed
-    #[arg(value_name = "WORKDIR", required = true)]
+    #[arg(value_name = "WORKDIR", default_value = ".")]
     pub(crate) workdir: PathBuf,
 
     /// Enable debug output
