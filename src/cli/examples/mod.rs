@@ -32,7 +32,7 @@ pub(crate) fn run(command: Option<&ExamplesCommands>) -> anyhow::Result<()> {
     match command {
         ExamplesCommands::Rust => {
             let config = rust::default_repo_config();
-            let serialized = toml::to_string_pretty(&config)?;
+            let serialized = serde_yaml::to_string(&config)?;
             println!("{serialized}");
             Ok(())
         }

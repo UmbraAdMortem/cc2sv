@@ -83,8 +83,8 @@ mod tests {
             .branches
             .push(("^release/.*".to_string(), branch));
 
-        let serialized = toml::to_string_pretty(&collection).unwrap();
-        let deserialized: Collection = toml::from_str(&serialized).unwrap();
+        let serialized = serde_yaml::to_string(&collection).unwrap();
+        let deserialized: Collection = serde_yaml::from_str(&serialized).unwrap();
 
         println!("\ncollection:  \n{:?}", collection);
         println!("deserialized:\n{:?}", deserialized);

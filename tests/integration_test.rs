@@ -236,7 +236,7 @@ fn test_config_option_accepts_relative_path() {
             "target/debug/ccsv",
             ".",
             "--config",
-            "relative.toml",
+            "relative.yaml",
         ]))
         .run()
         .is_ok()
@@ -253,7 +253,7 @@ fn test_config_option_accepts_relative_path() {
 fn test_config_option_accepts_absolute_path() {
     let stdout = redirect_stdout();
     let stderr = redirect_stderr();
-    let absolute_config = std::env::temp_dir().join("cc2sv-config.toml");
+    let absolute_config = std::env::temp_dir().join("cc2sv-config.yaml");
 
     assert!(
         CCSV::new(args(&[
@@ -279,9 +279,9 @@ fn test_config_option_cannot_be_repeated() {
             "target/debug/ccsv",
             ".",
             "--config",
-            "first.toml",
+            "first.yaml",
             "--config",
-            "second.toml",
+            "second.yaml",
         ]))
         .run()
         .is_err()
